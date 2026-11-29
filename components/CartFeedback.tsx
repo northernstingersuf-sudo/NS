@@ -32,7 +32,7 @@ function CartFeedbackViewport() {
                   <Toast.Title className="font-semibold" />
                   <Toast.Description className="mt-1 text-sm text-mute" />
                 </div>
-                <Toast.Close aria-label="Stäng varukorgsmeddelandet" className="-mr-2 -mt-2 h-11 w-11 shrink-0 text-xl hover:bg-fog">×</Toast.Close>
+                <Toast.Close aria-hidden={false} aria-label="Stäng varukorgsmeddelandet" className="-mr-2 -mt-2 h-11 w-11 shrink-0 text-xl hover:bg-fog">×</Toast.Close>
               </div>
               <Link href="/varukorg" onClick={() => cartToasts.close(toast.id)} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">Visa varukorg</Link>
             </Toast.Content>

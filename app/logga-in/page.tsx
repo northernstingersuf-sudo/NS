@@ -20,14 +20,14 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     <div className="mx-auto grid max-w-5xl gap-16 px-5 pt-16 sm:px-8 md:grid-cols-2">
       <div className="md:col-span-2">
         <h1 className="text-5xl font-semibold">Konto</h1>
-        {fel && <p role="alert" className="login-error mt-6 border border-ink px-4 py-3 text-sm">{errors[fel] ?? "Något gick fel."}</p>}
+        {fel && <p id="login-error" role="alert" className="mt-6 border border-ink px-4 py-3 text-sm">{errors[fel] ?? "Något gick fel."}</p>}
         {klar && <p role="status" className="mt-6 border border-ink px-4 py-3 text-sm">Kontot är skapat. Bekräfta din e-post om du fått ett mejl, och logga sedan in.</p>}
       </div>
       <form action={signIn} className="space-y-4">
         <input type="hidden" name="next" value={safeNext(next)} />
         <h2 className="text-xl font-semibold">Logga in</h2>
         <input name="email" type="email" required autoComplete="email" placeholder="E-post" aria-label="E-post" className={input} maxLength={254} />
-        <input name="password" type="password" required autoComplete="current-password" placeholder="Lösenord" aria-label="Lösenord" className={input} />
+        <input name="password" type="password" required autoComplete="current-password" placeholder="Lösenord" aria-label="Lösenord" aria-describedby={fel === "inlogg" ? "login-error" : undefined} className={fel === "inlogg" ? `login-error ${input}` : input} />
         <button className="w-full bg-ink py-3 text-sm text-paper">Logga in</button>
       </form>
       <form action={signUp} className="space-y-4">
