@@ -26,7 +26,7 @@ export default async function Account() {
     .order("created_at", { ascending: false });
   return (
     <div className="mx-auto max-w-3xl px-5 pt-16 sm:px-8">
-      <h1 className="text-5xl font-semibold tracking-tightest">Mitt konto</h1>
+      <h1 className="text-5xl font-semibold">Mitt konto</h1>
       <p className="mt-4 text-mute">{user.email}</p>
       <h2 className="mt-12 text-xl font-semibold">Beställningar</h2>
       {error ? <p role="alert" className="mt-4 text-sm text-red-700">Kunde inte hämta dina beställningar. Ladda om sidan och försök igen.</p> : orders?.length ? (

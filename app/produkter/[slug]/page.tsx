@@ -1,3 +1,4 @@
+import { Favorites } from "@/components/Favorites";
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -70,19 +71,21 @@ export default async function ProductPage({ params }: Props) {
         }}
       />
 
-      <ProductBuy
-        key={p.id}
-        id={p.id}
-        slug={p.slug}
-        name={p.name_sv}
-        categoryName={p.categories?.name_sv ?? null}
-        description={p.description_sv}
-        basePrice={p.price_ore}
-        baseCompare={p.compare_price_ore}
-        baseInStock={p.in_stock}
-        variants={variants}
-        images={imgs}
-      />
+      <Favorites ids={[p.id]}>
+        <ProductBuy
+          key={p.id}
+          id={p.id}
+          slug={p.slug}
+          name={p.name_sv}
+          categoryName={p.categories?.name_sv ?? null}
+          description={p.description_sv}
+          basePrice={p.price_ore}
+          baseCompare={p.compare_price_ore}
+          baseInStock={p.in_stock}
+          variants={variants}
+          images={imgs}
+        />
+      </Favorites>
     </>
   );
 }

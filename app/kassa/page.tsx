@@ -9,7 +9,7 @@ export default async function Checkout() {
   const cfg = await getCheckoutConfig();
   return (
     <div className="mx-auto max-w-5xl px-5 pt-16 sm:px-8">
-      <h1 className="text-5xl font-semibold tracking-tightest">Kassa</h1>
+      <h1 className="text-5xl font-semibold">Kassa</h1>
       {cfg.open ? (
         <CheckoutForm />
       ) : (

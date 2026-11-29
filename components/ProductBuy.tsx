@@ -5,7 +5,9 @@ import Image from "next/image";
 import { useCart } from "./CartProvider";
 import type { ProductImage, Variant } from "@/lib/catalog";
 import { sek } from "@/lib/money";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { FavoriteButton } from "./Favorites";
+import { matchProductImage } from "./ProductLink";
 
 type Props = {
   id: string;
@@ -37,7 +39,8 @@ export default function ProductBuy({
     () => Math.max(0, variants.findIndex(v => v.in_stock))
   );
   const [imageIndex, setImageIndex] = useState(0);
-  const [announcement, setAnnouncement] = useState("");
+  const galleryRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => matchProductImage(slug, galleryRef.current), [slug]);
 
   const v = variants[sel];
   const price = v ? v.price_ore : basePrice;
@@ -55,11 +58,11 @@ export default function ProductBuy({
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-5 pt-8 sm:px-8 lg:grid-cols-[1.3fr_1fr] lg:gap-12 lg:pt-12">
       <section className="min-w-0" aria-label="Produktbilder">
-        <div className="relative aspect-square w-full overflow-hidden bg-fog">
+        <div ref={galleryRef} className="relative aspect-square w-full overflow-hidden bg-fog">
           {image ? (
             <Image
               src={image.url}
-              alt={image.alt_sv ?? (v ? name + " – " + v.label : name)}
+              alt={image.alt_sv?.trim() || (v ? name + " – " + v.label : name)}
               fill
               priority={imageIndex === 0}
               sizes="(min-width: 1024px) 55vw, 100vw"
@@ -78,7 +81,7 @@ export default function ProductBuy({
             <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
               <button type="button" onClick={() => stepImage(-1)} aria-label="Föregående bild"
                 className="h-11 w-11 border border-line bg-paper text-lg">←</button>
-              <span aria-live="polite" className="bg-paper px-3 py-1 font-mono text-xs">
+              <span aria-live="polite" className="bg-paper px-3 py-1 text-xs tabular-nums">
                 Bild {imageIndex + 1} av {gallery.length}
               </span>
               <button type="button" onClick={() => stepImage(1)} aria-label="Nästa bild"
@@ -87,7 +90,7 @@ export default function ProductBuy({
           )}
         </div>
         {gallery.length > 1 && (
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <ul className="mt-3 flex gap-2 overflow-x-auto p-1">
             {gallery.map((thumbnail, index) => (
               <li key={thumbnail.id}>
                 <button type="button" aria-pressed={index === imageIndex}
@@ -104,14 +107,14 @@ export default function ProductBuy({
 
       <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
         {categoryName && (
-          <p className="font-mono text-[11px] uppercase tracking-wider text-mute">
+          <p className="text-sm text-mute">
             {categoryName}
           </p>
         )}
 
-        <h1 className="mt-2 font-mono text-3xl">{name}</h1>
+        <h1 className="mt-2 text-3xl font-semibold text-balance">{name}</h1>
 
-        <p className="mt-4 font-mono text-2xl">
+        <p className="mt-4 text-2xl tabular-nums">
           {compare != null && compare > price && (
             <s className="mr-3 text-base text-mute">
               {sek(compare)}
@@ -120,13 +123,13 @@ export default function ProductBuy({
           {sek(price)}
         </p>
 
-        <p role="status" className="mt-2 font-mono text-xs text-mute">
-          {ok ? "● Varan finns i lager" : "○ Slut i lager"}
+        <p role="status" className="mt-2 text-sm text-mute">
+          {ok ? "I lager" : "Slut i lager"}
         </p>
 
         {variants.length > 0 && (
           <fieldset className="mt-8">
-            <legend className="mb-3 font-mono text-[11px] uppercase tracking-wider text-mute">
+            <legend className="mb-3 text-sm font-medium">
               Variant
             </legend>
 
@@ -140,15 +143,14 @@ export default function ProductBuy({
                     if (i === sel) return;
                     setSel(i);
                     setImageIndex(0);
-                    setAnnouncement("");
                   }}
-                  className={`border px-5 py-2 font-mono text-xs transition-colors ${
+                  className={`min-h-11 border px-4 py-2 text-sm tabular-nums ${
                     i === sel
                       ? "border-ink bg-ink text-paper"
                       : "border-line hover:border-ink"
                   }`}
                 >
-                  {x.label} · {sek(x.price_ore)}{!x.in_stock && " · Slut i lager"}
+                  {x.label} – {sek(x.price_ore)}{!x.in_stock && " (slut i lager)"}
                 </button>
               ))}
             </div>
@@ -164,24 +166,25 @@ export default function ProductBuy({
               name: v ? `${name} – ${v.label}` : name,
               price_ore: price,
             });
-            setAnnouncement((v ? name + " – " + v.label : name) + " lades i varukorgen.");
           }}
-          className="mt-8 w-full bg-ink py-4 font-mono text-xs uppercase tracking-wider text-paper disabled:bg-line disabled:text-mute"
+          className="mt-8 block w-full bg-ink px-4 py-4 text-sm font-medium text-paper tabular-nums disabled:bg-line disabled:text-ink/75"
         >
           {!ok
             ? "Slut i lager"
-            : `Lägg i varukorgen · ${sek(price)}`}
+            : `Lägg i varukorgen – ${sek(price)}`}
         </button>
-        <p role="status" className="mt-2 min-h-5 text-sm">{announcement}</p>
+        <div className="mt-2">
+          <FavoriteButton id={id} name={name} slug={slug} />
+        </div>
 
-        <div className="mt-8 border-t border-line pt-6">
-          <h2 className="mb-3 font-mono text-[11px] uppercase tracking-wider text-mute">
+        {description && <div className="mt-8 border-t border-line pt-6">
+          <h2 className="mb-3 text-sm font-medium">
             Beskrivning
           </h2>
-          <p className="whitespace-pre-line leading-relaxed text-ink/80">
+          <p className="max-w-[65ch] whitespace-pre-line leading-relaxed text-ink/80">
             {description}
           </p>
-        </div>
+        </div>}
       </div>
     </div>
   );

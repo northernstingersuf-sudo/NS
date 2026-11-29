@@ -49,7 +49,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   return (
     <div className="mx-auto max-w-3xl px-5 pt-16 sm:px-8">
       <p className="font-mono text-xs uppercase tracking-wider text-mute">Order {ref}</p>
-      <h1 className="mt-2 text-4xl font-semibold tracking-tightest">{STATUS[status].title}</h1>
+      <h1 className="mt-2 text-4xl font-semibold">{STATUS[status].title}</h1>
       <p className="mt-4 text-mute" role="status">{STATUS[status].text}</p>
       {sp.rapporterad && status === "reported" && <p role="status" className="mt-6 border border-ink px-4 py-3 text-sm">Din rapport är mottagen.</p>}
       {sp.fel && <p role="alert" className="mt-6 border border-red-300 px-4 py-3 text-sm">Något gick fel. Försök igen om en stund.</p>}

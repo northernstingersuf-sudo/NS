@@ -1,4 +1,5 @@
 "use client";
+import { showCartFeedback } from "./CartFeedback";
 import { createContext, useContext, useEffect, useState } from "react";
 
 export type CartItem = { id: string; slug: string; name: string; price_ore: number; qty: number };
@@ -17,8 +18,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (!ready) return;
     try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
   }, [items, ready]);
-  const add: Ctx["add"] = (i) => setItems((cur) =>
-    cur.some((x) => x.id === i.id) ? cur.map((x) => (x.id === i.id ? { ...x, qty: Math.min(x.qty + 1, 99) } : x)) : [...cur, { ...i, qty: 1 }]);
+  const add: Ctx["add"] = (item) => {
+    if (items.some(existing => existing.id === item.id && existing.qty >= 99)) return;
+    setItems(current => current.some(existing => existing.id === item.id)
+      ? current.map(existing => existing.id === item.id ? { ...existing, qty: Math.min(existing.qty + 1, 99) } : existing)
+      : [...current, { ...item, qty: 1 }]);
+    showCartFeedback(item.name);
+  };
   const setQty: Ctx["setQty"] = (id, q) => setItems((cur) => q <= 0 ? cur.filter((x) => x.id !== id) : cur.map((x) => (x.id === id ? { ...x, qty: Math.min(q, 99) } : x)));
   const clear: Ctx["clear"] = () => setItems([]);
   const count = items.reduce((n, x) => n + x.qty, 0);

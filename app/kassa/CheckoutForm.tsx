@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/CartProvider";
 import { sek } from "@/lib/money";
@@ -21,6 +21,12 @@ export default function CheckoutForm() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const form = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const first = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    first?.focus();
+  }, [fieldErrors]);
 
   const cartSig = useMemo(() => JSON.stringify(items.map((i) => [i.id, i.qty]).sort()), [items]);
 
@@ -40,15 +46,20 @@ export default function CheckoutForm() {
     return () => { alive = false; clearTimeout(timer); };
   }, [ready, cartSig, discountCode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /** Idempotensnyckel per unik beställning (korg + formulärdata). Dubbelklick/omladdning/nätverksfel ger samma nyckel → samma order. */
-  function keyFor(sig: string): string {
+  // Fingerprint the checkout data so the retry key can survive a reload without storing form values.
+  async function keyFor(signature: string): Promise<string> {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(signature));
+    const fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    let key = crypto.randomUUID();
     try {
       const raw = sessionStorage.getItem(KEY_STORE);
-      if (raw) { const o = JSON.parse(raw) as { sig: string; key: string }; if (o.sig === sig) return o.key; }
-      const key = crypto.randomUUID();
-      sessionStorage.setItem(KEY_STORE, JSON.stringify({ sig, key }));
-      return key;
-    } catch { return crypto.randomUUID(); }
+      if (raw) {
+        const stored = JSON.parse(raw) as { fingerprint?: string; sig?: string; key?: string };
+        if (stored.key && (stored.fingerprint === fingerprint || stored.sig === signature)) key = stored.key;
+      }
+      sessionStorage.setItem(KEY_STORE, JSON.stringify({ fingerprint, key }));
+    } catch {}
+    return key;
   }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -65,7 +76,7 @@ export default function CheckoutForm() {
     const confirmedTotal = quote.total_ore;
     setPending(true);
     try {
-      const res = await placeOrder({ ...payload, idempotencyKey: keyFor(JSON.stringify([cartSig, { ...payload, website: "" }])) }, confirmedTotal);
+      const res = await placeOrder({ ...payload, idempotencyKey: await keyFor(JSON.stringify([cartSig, { ...payload, website: "" }])) }, confirmedTotal);
       if (res.ok) {
         try { sessionStorage.removeItem(KEY_STORE); } catch {}
         clear();
@@ -89,21 +100,28 @@ export default function CheckoutForm() {
   if (!items.length) return <p className="mt-10 text-mute">Varukorgen är tom. <Link href="/produkter" className="text-ink underline">Se produkter</Link></p>;
 
   const lines = quote?.ok ? quote.lines : [];
-  const fe = (k: string) => fieldErrors[k] ? <span role="alert" className="mt-1 block text-xs text-red-700">{fieldErrors[k]}</span> : null;
+  const attributes = (name: string) => ({
+    name,
+    "aria-invalid": fieldErrors[name] ? true : undefined,
+    "aria-describedby": fieldErrors[name] ? `checkout-error-${name}` : undefined,
+  });
+  const fe = (name: string) => fieldErrors[name] ? (
+    <span id={`checkout-error-${name}`} role="alert" className="mt-1 block text-xs text-red-700">{fieldErrors[name]}</span>
+  ) : null;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="mt-10 grid gap-12 lg:grid-cols-[1.2fr_1fr]">
+    <form ref={form} onSubmit={onSubmit} className="mt-10 grid gap-12 lg:grid-cols-[1.2fr_1fr]">
       <div className="space-y-5">
         <h2 className="text-xl font-semibold">Leverans</h2>
-        <label className="block"><span className={label}>E-post</span><input name="email" type="email" required autoComplete="email" className={input} />{fe("email")}</label>
-        <label className="block"><span className={label}>Namn</span><input name="name" required autoComplete="name" className={input} />{fe("name")}</label>
-        <label className="block"><span className={label}>Gatuadress</span><input name="line1" required autoComplete="address-line1" className={input} />{fe("line1")}</label>
-        <label className="block"><span className={label}>Adressrad 2 (valfri)</span><input name="line2" autoComplete="address-line2" className={input} />{fe("line2")}</label>
+        <label className="block"><span className={label}>E-post</span><input {...attributes("email")} maxLength={254} type="email" required autoComplete="email" className={input} />{fe("email")}</label>
+        <label className="block"><span className={label}>Namn</span><input {...attributes("name")} maxLength={100} required autoComplete="name" className={input} />{fe("name")}</label>
+        <label className="block"><span className={label}>Gatuadress</span><input {...attributes("line1")} maxLength={120} required autoComplete="address-line1" className={input} />{fe("line1")}</label>
+        <label className="block"><span className={label}>Adressrad 2 (valfri)</span><input {...attributes("line2")} maxLength={120} autoComplete="address-line2" className={input} />{fe("line2")}</label>
         <div className="grid grid-cols-[1fr_2fr] gap-4">
-          <label className="block"><span className={label}>Postnummer</span><input name="postalCode" required inputMode="numeric" autoComplete="postal-code" className={input} />{fe("postalCode")}</label>
-          <label className="block"><span className={label}>Ort</span><input name="city" required autoComplete="address-level2" className={input} />{fe("city")}</label>
+          <label className="block"><span className={label}>Postnummer</span><input {...attributes("postalCode")} required inputMode="numeric" autoComplete="postal-code" className={input} />{fe("postalCode")}</label>
+          <label className="block"><span className={label}>Ort</span><input {...attributes("city")} maxLength={80} required autoComplete="address-level2" className={input} />{fe("city")}</label>
         </div>
-        <label className="block"><span className={label}>Telefon (valfri, för leveransavisering)</span><input name="phone" type="tel" autoComplete="tel" className={input} />{fe("phone")}</label>
+        <label className="block"><span className={label}>Telefon (valfri, för leveransavisering)</span><input {...attributes("phone")} maxLength={25} type="tel" autoComplete="tel" className={input} />{fe("phone")}</label>
         <p className="text-xs text-mute">Vi levererar just nu endast inom Sverige.</p>
         {/* Honeypot: dolt för människor. */}
         <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden"><label>Webbplats<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
@@ -125,7 +143,7 @@ export default function CheckoutForm() {
           {quote?.ok && quote.discount_ore > 0 && <div className="flex justify-between"><dt>Rabatt</dt><dd>−{sek(quote.discount_ore)}</dd></div>}
           <div className="flex justify-between border-t border-line pt-3 text-base font-semibold"><dt>Att betala</dt><dd>{quote?.ok ? sek(quote.total_ore) : "—"}</dd></div>
         </dl>
-        <label className="mt-5 block"><span className={label}>Rabattkod (valfri)</span><input name="discountCode" value={discountCode} onChange={e => setDiscountCode(e.target.value)} autoComplete="off" className={input} />{fe("discountCode")}</label>
+        <label className="mt-5 block"><span className={label}>Rabattkod (valfri)</span><input {...attributes("discountCode")} maxLength={40} value={discountCode} onChange={e => setDiscountCode(e.target.value)} autoComplete="off" className={input} />{fe("discountCode")}</label>
         <p className="mt-2 text-xs text-mute">Aktuella priser och rabatt kontrolleras på servern. Slutbeloppet verifieras igen när du beställer.</p>
         {quoting && <p role="status" className="mt-3 text-sm text-mute">Kontrollerar priser och lager…</p>}
         {!quoting && quote && !quote.ok && <p role="alert" className="mt-3 text-sm text-red-700">{quote.error}</p>}
@@ -137,7 +155,7 @@ export default function CheckoutForm() {
           {pending ? "Skapar beställning…" : "Slutför köp – betalningsskyldighet"}
         </button>
         <p className="mt-3 text-xs leading-relaxed text-mute">Du betalar i nästa steg med Swish. Ordern behandlas först när vi har kontrollerat att betalningen kommit in. Genom att slutföra köpet åtar du dig att betala beloppet under ”Att betala”. Om summan ändras måste du granska den igen.</p>
-        <p className="mt-2 text-xs leading-relaxed text-mute">Läs <Link href="/kopvillkor" className="underline">köpvillkoren</Link>, <Link href="/frakt-och-leverans" className="underline">leveransinformationen</Link> och informationen om <Link href="/retur-och-reklamation" className="underline">ångerrätt och reklamation</Link> före köp.</p>
+        <p className="mt-2 text-xs leading-relaxed text-mute">Läs <Link href="/kopvillkor" className="underline">köpvillkoren</Link>, <Link href="/frakt-och-leverans" className="underline">leveransinformationen</Link> och informationen om <Link href="/retur-och-reklamation" className="underline">ångerrätt och reklamation</Link> före köp. Så använder vi dina uppgifter enligt <Link href="/integritetspolicy" className="underline">integritetspolicyn</Link>.</p>
       </aside>
     </form>
   );
