@@ -3,7 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Ticker from "@/components/Ticker";
+import CartFeedback from "@/components/CartFeedback";
 import { CartProvider } from "@/components/CartProvider";
 import { SITE_URL } from "@/lib/site";
 
@@ -21,11 +21,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="sv" className={sans.variable}>
       <body className="font-sans">
+        <a href="#main" className="skip-link">Hoppa till innehållet</a>
         <CartProvider>
-          <Ticker />
-          <Header />
-          <main>{children}</main>
-          <Footer />
+          <CartFeedback>
+            <Header />
+            <main id="main" tabIndex={-1}>{children}</main>
+            <Footer />
+          </CartFeedback>
         </CartProvider>
       </body>
     </html>

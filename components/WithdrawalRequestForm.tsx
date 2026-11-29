@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useActionState } from "react";
 import { requestWithdrawal, type WithdrawalState } from "@/app/actions/withdrawal";
 
@@ -25,12 +26,12 @@ export default function WithdrawalRequestForm() {
       <label className="block text-xs font-medium text-mute">Meddelande (valfritt)<textarea name="message" rows={3} maxLength={2000} className={input} placeholder="Ange gärna vilka varor ångern gäller om du endast vill frånträda en del av ordern." /></label>
       <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden"><label>Webbplats<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="confirm_withdrawal" required className="mt-1" />
+        <input type="checkbox" name="confirm_withdrawal" required className="mt-0.5 h-5 w-5 shrink-0" />
         <span>Jag meddelar härmed uttryckligen att jag vill frånträda köpeavtalet för ordern ovan.</span>
       </label>
       {state.error && <p role="alert" className="border border-red-300 px-3 py-2 text-sm">{state.error}</p>}
       <button type="submit" disabled={pending} className="w-full bg-ink px-5 py-3 text-sm text-paper disabled:opacity-60">{pending ? "Skickar…" : "Utöva ångerrätten – skicka ångermeddelande"}</button>
-      <p className="text-xs text-mute">Mottagningsbevis skickas automatiskt via e-post. Formuläret gör inte automatiskt en återbetalning eller en administrativ orderändring.</p>
+      <p className="text-xs text-mute">Vi använder uppgifterna för att hantera ditt ärende. Läs <Link href="/integritetspolicy" className="underline">integritetspolicyn</Link>.</p>
     </form>
   );
 }

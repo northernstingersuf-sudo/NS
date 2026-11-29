@@ -25,5 +25,5 @@ export async function GET(req: NextRequest) {
   } else if (tokenHash && type && TYPES.includes(type)) {
     ok = !(await sb.auth.verifyOtp({ type, token_hash: tokenHash })).error;
   }
-  return NextResponse.redirect(new URL(ok ? next : "/logga-in?fel=bekraftelse", url.origin));
+  return NextResponse.redirect(new URL(ok ? next : `/logga-in?fel=bekraftelse&next=${encodeURIComponent(next)}`, url.origin));
 }

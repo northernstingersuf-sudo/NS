@@ -15,7 +15,7 @@ export default function PrivacyPolicy() {
 
       <h2>Vilka uppgifter vi behandlar och varför</h2>
       <p><strong>Beställningar och betalning:</strong> namn, e-postadress, leveransadress, eventuell telefon, orderinnehåll, priser, ordernummer och betalnings-/leveransstatus. Uppgifterna behövs för att ta emot, administrera och leverera köpet, hantera kundservice och uppfylla bokförings- och andra rättsliga skyldigheter. Rättslig grund är i första hand avtal och, för uppgifter som måste sparas enligt lag, rättslig förpliktelse.</p>
-      <p><strong>Kundkonto:</strong> kontots identifierare, e-postadress, namn, telefon där du lämnar den, språkval, orderhistorik och önskelista. Uppgifterna används för att tillhandahålla kontot och de funktioner du använder. Rättslig grund är avtal. Du kan kontakta oss om du vill avsluta kontot; uppgifter som måste bevaras enligt lag kan inte raderas förrän skyldigheten upphört.</p>
+      <p><strong>Kundkonto:</strong> kontots identifierare, e-postadress, namn, telefon där du lämnar den, språkval, orderhistorik och önskelista. Uppgifterna används för att tillhandahålla kontot och de funktioner du använder. För varje favorit sparas kopplingen mellan ditt konto och produkten. Andra besökare ser produktens sammanlagda antal sparningar. Rättslig grund är avtal. Du kan kontakta oss om du vill avsluta kontot; uppgifter som måste bevaras enligt lag kan inte raderas förrän skyldigheten upphört.</p>
       <p><strong>Nyhetsbrev:</strong> e-postadress, tidpunkt och text för samtycke, anmälningskälla, bekräftelsetidpunkt, slumpmässiga bekräftelse- och avregistreringstoken samt avregistreringstidpunkt. Vi skickar ett bekräftelsemejl och aktiverar inte prenumerationen förrän du klickat dig vidare och bekräftat. Uppgifterna används endast för att administrera prenumerationen och dokumentera samtycke eller återkallelse. Rättslig grund är samtycke. Du kan när som helst avregistrera dig via länken i ett nyhetsbrev eller kontakta oss.</p>
       <p><strong>Kundservice, reklamationer och ångermeddelanden:</strong> de uppgifter du själv lämnar, ordernummer, orderns kontaktuppgifter, meddelandet och tidpunkten då ärendet kom in samt status för mottagningsbevis. Uppgifterna används för att ta emot, bekräfta och hantera ärendet och för att kunna visa när ett ångermeddelande kom in. Rättslig grund är avtal, rättslig förpliktelse eller, när det är lämpligt, vårt berättigade intresse av att hantera och dokumentera kundärenden.</p>
       <p><strong>Teknisk och nödvändig lagring:</strong> webbplatsen använder nödvändig sessionshantering för inloggning samt lokal lagring i webbläsaren för varukorgen och en tillfällig kassanyckel som motverkar dubbla beställningar. Se <a href="/cookies">cookieinformationen</a>.</p>
@@ -34,10 +34,10 @@ export default function PrivacyPolicy() {
       <p>Kontakta oss på <a href={`mailto:${businessDetails.email}`}>{businessDetails.email}</a>. Vi kan behöva kontrollera din identitet innan vi lämnar ut eller ändrar uppgifter. Du har också rätt att lämna klagomål till Integritetsskyddsmyndigheten (IMY), <a href="https://www.imy.se/">imy.se</a>.</p>
 
       <h2>Cookies och liknande teknik</h2>
-      <p>Vi använder nödvändig sessionshantering och webbläsarlagring för funktioner som du själv begär, till exempel varukorg och inloggning. I den nuvarande kodbasen är ingen icke-nödvändig analys- eller marknadsföringsspårning aktiverad. Läs mer på sidan <a href="/cookies">Cookies</a>. Om vi inför statistik eller marknadsföringsverktyg ska information och samtycke hanteras innan sådan teknik aktiveras.</p>
+      <p>Vi använder nödvändig sessionshantering och webbläsarlagring för funktioner som du själv begär, till exempel varukorg och inloggning. Läs om lagringen och hur länge den finns kvar på sidan <a href="/cookies">Cookies</a>.</p>
 
       <h2>Ändringar</h2>
-      <p>Vi kan uppdatera policyn när webbplatsens funktioner eller regler ändras. Den senast publicerade versionen finns alltid på den här sidan. Datum för senaste uppdatering: 6 november 2026.</p>
+      <p>Vi kan uppdatera policyn när webbplatsens funktioner eller regler ändras. Den senast publicerade versionen finns alltid på den här sidan. Datum för senaste uppdatering: 29 november 2026.</p>
     </Page>
   );
 }

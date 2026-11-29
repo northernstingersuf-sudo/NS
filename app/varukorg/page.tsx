@@ -8,7 +8,7 @@ export default function Cart() {
   const { items, setQty, total } = useCart();
   return (
     <div className="mx-auto max-w-3xl px-5 pt-16 sm:px-8">
-      <h1 className="text-5xl font-semibold tracking-tightest">Varukorg</h1>
+      <h1 className="text-5xl font-semibold">Varukorg</h1>
       {items.length === 0 ? (
         <p className="mt-10 text-mute">Varukorgen är tom. <Link href="/produkter" className="text-ink underline">Se produkter</Link></p>
       ) : (

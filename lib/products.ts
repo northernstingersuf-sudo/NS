@@ -30,12 +30,13 @@ async function withStock(products: Product[]): Promise<Product[]> {
   }));
 }
 
-export type ProductQuery = { category?: string; limit?: number; stock?: boolean; minKr?: number; maxKr?: number; sort?: string };
+export type ProductQuery = { category?: string; ids?: string[]; limit?: number; stock?: boolean; minKr?: number; maxKr?: number; sort?: string };
 
 export async function getProducts(o: ProductQuery = {}): Promise<Product[]> {
   const sb = createPublicClient();
   let q = sb.from("products").select(o.category ? SELECT.replace("categories(", "categories!inner(") : SELECT)
     .eq("active", true).order("created_at", { ascending: false });
+  if (o.ids) q = q.in("id", o.ids);
   if (o.category) q = q.eq("categories.slug", o.category);
   const { data, error } = await q;
   if (error) { console.error(`[catalog] Product query failed (${error.code}): ${error.message}. Check migrations 0003–0005 and the PostgREST schema cache.`); return []; }
