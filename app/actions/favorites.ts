@@ -52,10 +52,10 @@ export async function setFavorite(id: string, saved: boolean) {
   const sb = await createClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return { ok: false as const, signIn: true };
-  if (saved) {
-    const { data, error } = await sb.from("products").select("id").eq("id", id).eq("active", true).maybeSingle();
-    if (error || !data) return { ok: false as const };
-  }
+  const { data: product, error: productError } = await sb.from("products")
+    .select("id").eq("id", id).eq("active", true).maybeSingle();
+  if (productError || !product) return { ok: false as const };
+
   const { error } = saved
     ? await sb.from("wishlists").upsert({ user_id: user.id, product_id: id }, { ignoreDuplicates: true })
     : await sb.from("wishlists").delete().eq("user_id", user.id).eq("product_id", id);
