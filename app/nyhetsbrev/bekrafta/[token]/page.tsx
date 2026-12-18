@@ -12,8 +12,8 @@ export default async function ConfirmNewsletterPage({ params }: { params: Promis
   try {
     const sb = createAdminClient();
     const { data, error } = await sb.from("newsletter_subscribers")
-      .select("confirmed_at,unsubscribed_at").eq("confirmation_token", token).maybeSingle();
-    if (error || !data) return <Page title="Bekräfta nyhetsbrev"><p>Länken är ogiltig eller har redan använts.</p></Page>;
+      .select("confirmed_at,unsubscribed_at").eq("confirmation_token", token).gt("consented_at", new Date(Date.now() - 172800000).toISOString()).maybeSingle();
+    if (error || !data) return <Page title="Bekräfta nyhetsbrev"><p>Länken är ogiltig, har gått ut eller har redan använts.</p></Page>;
     if (data.unsubscribed_at) return <Page title="Prenumerationen är inte aktiv"><p>Den här e-postadressen är avregistrerad.</p></Page>;
     if (data.confirmed_at) return <Page title="Prenumerationen är redan bekräftad"><p>Din e-postadress är redan bekräftad. Tack!</p></Page>;
   } catch {
