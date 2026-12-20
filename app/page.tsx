@@ -1,3 +1,4 @@
+import DeliveryNotice from "@/components/DeliveryNotice";
 import { Favorites } from "@/components/Favorites";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
@@ -9,6 +10,7 @@ export default async function Home() {
   const [products, categories] = await Promise.all([getProducts({ limit: 8 }), getCategories()]);
   return (
     <>
+      <DeliveryNotice />
       <section className="mx-auto max-w-7xl px-5 pb-14 pt-16 sm:px-8 sm:pb-20 sm:pt-28">
         <h1 className="max-w-[14ch] text-balance text-[clamp(3rem,8vw,7rem)] font-semibold leading-[0.96]">
           Gjort för vattnet
